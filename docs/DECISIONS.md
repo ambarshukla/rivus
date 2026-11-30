@@ -505,3 +505,16 @@ command-line tools.
 leaders, copies and consumer-group lag visible at a glance, which helps when explaining the
 cluster. It takes about 400 MB, so it runs only when wanted, and read-only means nothing can
 be deleted or reset from it by a stray click.
+
+## 37. Airflow keeps three workers, not thirty-two
+
+**Chosen.** `AIRFLOW__CORE__PARALLELISM=3` and one DAG-parsing process.
+
+**Lost.** Airflow's defaults (32 tasks at once, 2 parsing processes); running Airflow only
+around the hourly run.
+
+**Why.** The local executor starts a worker process for every slot it may need and keeps it.
+The DAGs never need more than three at once: the two exports of the hourly run, plus the daily
+rollup if it lands at the same time. The default kept 34 idle workers of about 80 MB each.
+Stopping Airflow between runs would save more, but the hourly reconciliation is the point of
+it, and a scheduler that is not running misses its hours.

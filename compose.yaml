@@ -399,6 +399,11 @@ services:
     environment: &batch-env
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__DAGS_FOLDER: /opt/rivus/dags
+      # The DAGs never run more than three tasks at once (two exports, plus the
+      # daily rollup). The default of 32 kept 34 idle worker processes alive,
+      # about 80 MB each (decision 37).
+      AIRFLOW__CORE__PARALLELISM: "3"
+      AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES: "1"
       # Local only (port bound to 127.0.0.1): no login.
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
       KAFKA_BOOTSTRAP: *bootstrap
