@@ -529,3 +529,14 @@ serve, and `kafka-init` describes the topics itself before changing anything.
 
 **Happened.** Brokers recreated one at a time (2 and 3, then 1): healthy within seconds, no
 under-replicated partitions, both Flink jobs kept running. The 200% bursts stopped.
+
+## Fewer Airflow workers (2026-11-30)
+
+**Found.** `docker stats` showed Airflow at 1.39 GB. Inside the container, 34 idle
+`LocalExecutor` worker processes of about 80 MB each: the default `parallelism` of 32.
+
+**Changed.** Parallelism 3 and one DAG-parsing process (decision 37). Only Airflow was
+recreated (`docker compose up -d --no-deps airflow`).
+
+**Happened.** The API answered within a minute; 3 idle workers instead of 34. Just after the
+restart Airflow used 1.01 GB, of which 1.0 GB was its own memory and the rest file cache.
