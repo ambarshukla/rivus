@@ -33,6 +33,8 @@ class LatestState:
                 values = {target: str(row[source]) for source, target in fields.items()}
             except (KeyError, TypeError):
                 continue  # not a row this writer understands
+            if not isinstance(event_time, str):
+                continue  # a null or non-text time cannot be ordered
             marker = (venue, pair, kind)
             # Times are 'YYYY-MM-DD HH:MM:SS.mmm' strings, which sort correctly as text.
             if event_time < self._newest.get(marker, ""):
