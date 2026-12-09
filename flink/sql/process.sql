@@ -19,7 +19,7 @@ SELECT venue, pair, trade_id, price, qty, side, event_time, recv_time
 FROM (
   SELECT *,
          ROW_NUMBER() OVER (PARTITION BY venue, pair, trade_id ORDER BY proc_time ASC) AS row_num
-  FROM (SELECT *, PROCTIME() AS proc_time FROM trades)
+  FROM (SELECT *, PROCTIME() AS proc_time FROM trades WHERE event_time IS NOT NULL)
 )
 WHERE row_num = 1;
 

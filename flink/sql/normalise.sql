@@ -94,13 +94,13 @@ BEGIN
 -- Each venue is written to its own topic (rivus.trades.<venue>), which keeps
 -- that venue's trades in the order they happened. Duplicates are not removed
 -- here; the process job does that. See docs/DECISIONS.md, 8 and 9.
-INSERT INTO trades_out_coinbase SELECT * FROM trades_coinbase WHERE trade_id IS NOT NULL;
-INSERT INTO trades_out_kraken   SELECT * FROM trades_kraken   WHERE trade_id IS NOT NULL;
-INSERT INTO trades_out_bitstamp SELECT * FROM trades_bitstamp WHERE trade_id IS NOT NULL;
+INSERT INTO trades_out_coinbase SELECT * FROM trades_coinbase WHERE trade_id IS NOT NULL AND event_time IS NOT NULL;
+INSERT INTO trades_out_kraken   SELECT * FROM trades_kraken   WHERE trade_id IS NOT NULL AND event_time IS NOT NULL;
+INSERT INTO trades_out_bitstamp SELECT * FROM trades_bitstamp WHERE trade_id IS NOT NULL AND event_time IS NOT NULL;
 
 INSERT INTO quotes
 SELECT venue, pair, bid, bid_qty, ask, ask_qty, event_time, recv_time
 FROM quotes_all
-WHERE bid IS NOT NULL AND ask IS NOT NULL;
+WHERE bid IS NOT NULL AND ask IS NOT NULL AND event_time IS NOT NULL;
 
 END;
