@@ -540,3 +540,9 @@ recreated (`docker compose up -d --no-deps airflow`).
 
 **Happened.** The API answered within a minute; 3 idle workers instead of 34. Just after the
 restart Airflow used 1.01 GB, of which 1.0 GB was its own memory and the rest file cache.
+
+## One null time stopped the bars (2026-12-09)
+
+A Kraken trade with a null `event_time` (5 Dec 00:33) put `rivus-process` in a restart loop and
+`latest` in a crash loop. Both now drop such rows (docs/DECISIONS.md, 38). `rivus-process` was
+redeployed with empty state from its last committed offsets and replays the backlog.

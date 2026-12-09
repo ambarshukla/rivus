@@ -518,3 +518,18 @@ The DAGs never need more than three at once: the two exports of the hourly run, 
 rollup if it lands at the same time. The default kept 34 idle workers of about 80 MB each.
 Stopping Airflow between runs would save more, but the hourly reconciliation is the point of
 it, and a scheduler that is not running misses its hours.
+
+## 38. A row without an event time is dropped, not processed
+
+**Chosen.** `normalise.sql` drops any trade or quote whose `event_time` is null, and
+`process.sql` drops null-time rows before the duplicate step. The `latest` writer skips them too.
+
+**Lost.** Seeing such a row anywhere downstream; a dead-letter topic for them.
+
+**Why.** On 5 Dec one Kraken trade came out of normalise with a null `event_time` (its
+`TO_TIMESTAMP` returned null). A window cannot take a null row time, so `rivus-process` failed
+and restarted in a loop for days: no new bars, gaps or late trades. A stream job cannot skip a
+row on its own, so one bad row stops everything behind it. The cause of the null was not found;
+the filter makes the job survive whatever produces it. The process filter is not covered by the
+SQL test: the test's file source applies its watermark before any filter and fails on a null
+row, where the Kafka source does not. Only the normalise filter is tested.
