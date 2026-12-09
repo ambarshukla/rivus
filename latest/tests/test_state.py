@@ -47,3 +47,8 @@ def test_venues_and_pairs_are_kept_apart():
 
 def test_rows_with_missing_fields_are_skipped():
     assert LatestState().fold([("trade", {"venue": "kraken"}), ("quote", None)]) == {}
+
+
+def test_rows_with_null_event_time_are_skipped():
+    row = {**TRADE, "event_time": None}
+    assert LatestState().fold([("trade", row), ("quote", row)]) == {}
